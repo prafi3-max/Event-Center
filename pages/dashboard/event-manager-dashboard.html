@@ -276,9 +276,9 @@
         </div>
 
         <nav>
-            <a href="index.html">Home</a>
+            <a href="../../index.html">Home</a>
             <a href="dashboard.html">Dashboard</a>
-            <a href="event-manager.html">Event Manager</a>
+            <a href="../services/event-manager.html">Event Manager</a>
         </nav>
 
     </header>
@@ -378,25 +378,12 @@
     <!-- SUPABASE -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-client.js"></script>
 
 
     <script>
 
-        const SUPABASE_URL =
-            "https://mdcyegwahbgyesvetetd.supabase.co";
-
-        const SUPABASE_ANON_KEY =
-            "sb_publishable_em0Exl8pVQ6Fvzj4kcbb7A_wbDxNfKw";
-
-
-        const supabaseClient =
-            window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_ANON_KEY
-            );
-
-
-        // =========================
+// =========================
         // LOAD REQUESTS
         // =========================
 

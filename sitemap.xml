@@ -6,51 +6,55 @@
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/auth.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/auth/auth.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/dashboard.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/auth/signup.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/venue.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/dashboard/dashboard.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/catering.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/venue.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/transport.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/catering.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/dj.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/transport.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/decoration.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/dj.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/makeup.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/decoration.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/mehendi.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/makeup.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/photography.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/mehendi.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/rooms.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/photography.html</loc>
     </url>
 
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/event-manager.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/rooms.html</loc>
+    </url>
+
+    <url>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/services/event-manager.html</loc>
     </url>
 
 </urlset>

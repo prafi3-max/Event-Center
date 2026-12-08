@@ -8,6 +8,7 @@
     <title>EventCenter | DJ & Music Services</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-client.js"></script>
 
     <style>
         * {
@@ -469,11 +470,11 @@
         </div>
 
         <nav>
-            <a href="index.html">Home</a>
+            <a href="../../index.html">Home</a>
             <a href="venue.html">Venues</a>
-            <a href="dashboard.html">Dashboard</a>
-            <a href="my-bookings.html">My Bookings</a>
-            <a href="auth.html" class="login-btn">Login</a>
+            <a href="../dashboard/dashboard.html">Dashboard</a>
+            <a href="../dashboard/my-bookings.html">My Bookings</a>
+            <a href="../auth/auth.html" class="login-btn">Login</a>
         </nav>
     </header>
 
@@ -512,7 +513,7 @@
 
         <div class="hero-image">
 
-            <img src="dj-hero.png" alt="Professional DJ music and lighting setup">
+            <img src="../../assets/images/services/dj.png" alt="Professional DJ music and lighting setup">
 
             <div class="floating-card">
                 <div class="floating-icon">🎶</div>
@@ -1075,20 +1076,7 @@
 
         /* SUPABASE CONNECTION */
 
-        const SUPABASE_URL =
-            "https://mdcyegwahbgyesvetetd.supabase.co";
-
-        const SUPABASE_KEY =
-            "sb_publishable_em0Exl8pVQ6Fvzj4kcbb7A_wbDxNfKw";
-
-        const supabaseClient =
-            window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_KEY
-            );
-
-
-        /* VARIABLES */
+/* VARIABLES */
 
         let selectedDJService = "";
 
@@ -1252,7 +1240,7 @@
                         "Please login first to book a DJ service."
                     );
 
-                    window.location.href = "auth.html";
+                    window.location.href = "../auth/auth.html";
 
                     return;
 

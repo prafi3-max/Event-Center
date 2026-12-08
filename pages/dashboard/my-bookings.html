@@ -417,7 +417,7 @@
                 Dashboard
             </a>
 
-            <a href="index.html">
+            <a href="../../index.html">
                 Home
             </a>
 
@@ -492,26 +492,12 @@
     <!-- ================= SUPABASE ================= -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-client.js"></script>
 
 
     <script>
 
-        const SUPABASE_URL =
-            "https://mdcyegwahbgyesvetetd.supabase.co";
-
-
-        const SUPABASE_ANON_KEY =
-            "sb_publishable_em0Exl8pVQ6Fvzj4kcbb7A_wbDxNfKw";
-
-
-        const supabaseClient =
-            window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_ANON_KEY
-            );
-
-
-        // STATUS
+// STATUS
 
         function getStatusClass(status) {
 
@@ -628,7 +614,7 @@
                 alert("Please login first.");
 
                 window.location.href =
-                    "auth.html";
+                    "../auth/auth.html";
 
                 return;
 

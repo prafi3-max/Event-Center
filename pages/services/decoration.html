@@ -541,11 +541,11 @@
 
         <div>
 
-            <a href="index.html">
+            <a href="../../index.html">
                 Home
             </a>
 
-            <a href="dashboard.html">
+            <a href="../dashboard/dashboard.html">
                 Dashboard
             </a>
 
@@ -860,23 +860,10 @@
     <!-- SUPABASE -->
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-client.js"></script>
     <script>
 
-        const SUPABASE_URL =
-            "https://mdcyegwahbgyesvetetd.supabase.co";
-
-        const SUPABASE_PUBLISHABLE_KEY =
-            "sb_publishable_em0Exl8pVQ6Fvzj4kcbb7A_wbDxNfKw";
-
-
-        const supabaseClient =
-            window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_PUBLISHABLE_KEY
-            );
-
-
-        let selectedDecorationService = "";
+let selectedDecorationService = "";
 
 
         // =========================
@@ -981,7 +968,7 @@
                             function () {
 
                                 window.location.href =
-                                    "auth.html";
+                                    "../auth/auth.html";
 
                             },
                             1000

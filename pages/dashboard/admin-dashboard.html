@@ -8,6 +8,7 @@
     <title>Event Center | Admin Dashboard</title>
 
     <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="../../assets/js/supabase-client.js"></script>
 
     <style>
         * {
@@ -342,7 +343,7 @@
 
         <div>
             <a href="dashboard.html">Customer Dashboard</a>
-            <a href="index.html">Home</a>
+            <a href="../../index.html">Home</a>
         </div>
 
     </nav>
@@ -457,20 +458,7 @@
 
     <script>
 
-        const SUPABASE_URL =
-            "https://mdcyegwahbgyesvetetd.supabase.co";
-
-        const SUPABASE_ANON_KEY =
-            "sb_publishable_em0Exl8pVQ6Fvzj4kcbb7A_wbDxNfKw";
-
-        const supabaseClient =
-            window.supabase.createClient(
-                SUPABASE_URL,
-                SUPABASE_ANON_KEY
-            );
-
-
-        const bookingTables = [
+const bookingTables = [
 
             {
                 tableName: "venue_bookings",
@@ -513,7 +501,7 @@
             },
 
             {
-                tableName: "rooms_bookings",
+                tableName: "room_bookings",
                 serviceName: "Guest Rooms"
             },
 

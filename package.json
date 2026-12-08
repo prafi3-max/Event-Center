@@ -1,0 +1,12 @@
+{
+  "name": "event-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "EventCenter multi-page event planning web application",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/server.mjs",
+    "dev": "node scripts/server.mjs",
+    "check": "node scripts/check-project.mjs"
+  }
+}
