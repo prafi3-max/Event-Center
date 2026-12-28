@@ -21,7 +21,32 @@ const headers = Object.fromEntries(
     .map((line) => line.trim().split(': '))
 );
 const port = Number(process.argv[2] || process.env.PORT || 3173);
+const address = 'http://127.0.0.1:' + port;
 const notFound = await fs.readFile(path.join(root, '404.html'));
+
+async function handleListenError(error) {
+  if (error.code !== 'EADDRINUSE') throw error;
+
+  // Check the existing listener without following redirects or stopping other processes.
+  try {
+    const response = await fetch(address, { redirect: 'error', signal: AbortSignal.timeout(2000) });
+    const home = await fs.readFile(path.join(root, 'index.html'), 'utf8');
+    if (
+      response.ok &&
+      response.headers.get('content-security-policy') === headers['Content-Security-Policy'] &&
+      (await response.text()) === home
+    ) {
+      console.log('EventCenter is already running. Open ' + address + '/');
+      return;
+    }
+  } catch {
+    // A busy port may belong to a non-HTTP service.
+  }
+  console.error('Cannot start EventCenter. Port ' + port + ' is in use by another or outdated server.');
+  console.error('Check the process using that port before restarting EventCenter.');
+  process.exitCode = 1;
+}
+
 http
   .createServer(async (req, res) => {
     try {
@@ -36,8 +61,9 @@ http
       res.writeHead(404, { ...headers, 'Content-Type': types['.html'] }).end(notFound);
     }
   })
+  .on('error', handleListenError)
   .listen(port, '127.0.0.1', async () => {
-    console.log('EventCenter at http://127.0.0.1:' + port);
+    console.log('EventCenter at ' + address + '/');
     if (port === 3173 && config.key && config.url === 'http://127.0.0.1:54321') {
       const { watch } = await import('./mail.mjs');
       await watch();
