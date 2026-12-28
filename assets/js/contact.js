@@ -6,4 +6,7 @@ if (config.support) {
   document
     .getElementById('contact')
     .replaceChildren('For changes, privacy or deletion requests, contact ', link);
+} else if (!config.production) {
+  document.getElementById('contact').textContent =
+    'This local test site uses sample inventory. No public support address has been configured.';
 }

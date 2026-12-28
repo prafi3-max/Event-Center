@@ -1,4 +1,5 @@
-import { $, db, account, el, button, notice, report, result, url } from './supabase-client.js';
+import { $, db, account, el, button, loginUrl, notice, report, result, url } from './supabase-client.js';
+import { setupNavigation } from './navigation.js';
 
 const service = document.body.dataset.service;
 const rooms = service === 'rooms';
@@ -77,9 +78,10 @@ function venueList(items) {
 }
 
 async function book(item) {
-  const user = await account();
-  if (!user) return;
+  const user = await account(null, loginUrl(service, item.id));
+  if (!user || document.querySelector('dialog[open]')) return;
   const dialog = modal(item);
+  dialog.dataset.booking = '';
   const form = el('form', null, 'ec-form');
   const message = el('p');
   message.setAttribute('role', 'status');
@@ -116,6 +118,7 @@ async function book(item) {
   let version = 0;
   async function availability() {
     const current = ++version;
+    notice('', false, message);
     if (end && start.value) {
       const tomorrow = new Date(start.value + 'T00:00:00Z');
       tomorrow.setUTCDate(tomorrow.getUTCDate() + 1);
@@ -154,6 +157,12 @@ async function book(item) {
     dialog.querySelector('.ec-close').disabled = true;
     notice('Submitting…', false, message);
     try {
+      const { session } = await result(db.auth.getSession());
+      if (session?.user.id !== user.id) {
+        dialog.close();
+        report(Error('session'));
+        return;
+      }
       const reference = await result(
         db.rpc('request_booking', {
           p_request: requestId,
@@ -199,7 +208,7 @@ async function init() {
       .order('id')
   );
   notice(items.length ? '' : 'This service is currently unavailable.');
-  if (service === 'venue') return venueList(items);
+  if (service === 'venue') venueList(items);
   if ($('explore')) $('explore').onclick = () => $('services').scrollIntoView();
   for (const node of document.querySelectorAll('[data-package]')) {
     const item = items.find((entry) => entry.id === node.dataset.package);
@@ -221,5 +230,14 @@ async function init() {
       }
     };
   }
+  const current = new URL(location.href);
+  if (current.searchParams.has('package')) {
+    const chosen = items.find((item) => item.id === current.searchParams.get('package'));
+    current.searchParams.delete('package');
+    history.replaceState({}, '', current);
+    if (chosen) await book(chosen);
+    else notice('That package is no longer available. Choose another option.', true);
+  }
 }
+setupNavigation();
 init().catch((error) => report(error));

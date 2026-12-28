@@ -9,6 +9,36 @@ export const routes = {
 };
 export const dashboard = (role) => url('pages/dashboard/' + routes[role] + '.html');
 
+export function loginUrl(next, packageId) {
+  const target = new URL(url('pages/auth/auth.html'));
+  if (next) target.searchParams.set('next', next);
+  if (packageId) target.searchParams.set('package', packageId);
+  return target.href;
+}
+
+// Build destinations from known pages. Never navigate to a user-supplied URL.
+export function afterLogin(role, params) {
+  const next = params.get('next');
+  if (next === 'my-bookings') return url('pages/dashboard/my-bookings.html');
+  if (next === 'services') return dashboard('customer');
+  const services = [
+    'catering',
+    'decoration',
+    'dj',
+    'event-manager',
+    'makeup',
+    'mehendi',
+    'photography',
+    'rooms',
+    'transport',
+    'venue',
+  ];
+  if (!services.includes(next)) return dashboard(role);
+  const target = new URL(url('pages/services/' + next + '.html'));
+  if (params.has('package')) target.searchParams.set('package', params.get('package'));
+  return target.href;
+}
+
 export function el(tag, text, className) {
   const node = document.createElement(tag);
   if (text != null) node.textContent = text;
@@ -74,14 +104,23 @@ export async function result(query) {
   return data;
 }
 
-export async function account(requiredRole) {
+export async function account(requiredRole, login = loginUrl()) {
   if (!db) throw Error('config');
   const session = await result(db.auth.getSession());
   if (!session.session) {
-    location.replace(url('pages/auth/auth.html'));
+    location.replace(login);
     return null;
   }
-  const { user } = await result(db.auth.getUser());
+  const { data, error } = await db.auth.getUser();
+  if (error) {
+    // A temporary network failure should leave the user's session available for a retry.
+    if (error.status !== 401 && !['user_not_found', 'session_not_found', 'bad_jwt'].includes(error.code))
+      throw error;
+    await signOut();
+    location.replace(login);
+    return null;
+  }
+  const { user } = data;
   const profile = await result(
     db.from('profiles').select('id,full_name,role').eq('id', user.id).single()
   );
@@ -92,27 +131,50 @@ export async function account(requiredRole) {
   return { ...profile, email: user.email };
 }
 
+export async function signOut() {
+  const { error } = await db.auth.signOut({ scope: 'local' });
+  if (error) throw error;
+}
+
 export async function guard(role, init) {
   try {
-    const user = await account(role);
+    const user = await account(
+      role,
+      loginUrl(document.body.dataset.view === 'customer' ? 'my-bookings' : null)
+    );
     if (!user) return;
-    db.auth.onAuthStateChange((event, session) => {
-      if (event === 'SIGNED_OUT' || (session && session.user.id !== user.id)) {
+    db.auth.onAuthStateChange((_, session) => {
+      if (session?.user.id !== user.id) {
         $('protected').hidden = true;
-        location.replace(url('pages/auth/auth.html'));
+        location.replace(loginUrl());
       }
+    });
+    window.addEventListener('pagehide', () => {
+      $('protected').hidden = true;
     });
     window.addEventListener('pageshow', (event) => {
       if (event.persisted) location.reload();
     });
-    document.querySelector('[data-logout]').onclick = async () => {
-      const { error } = await db.auth.signOut({ scope: 'local' });
-      if (error) report(error);
+    const logout = document.querySelector('[data-logout]');
+    logout.onclick = async () => {
+      logout.disabled = true;
+      try {
+        await signOut();
+      } catch (error) {
+        report(error);
+        logout.disabled = false;
+      }
     };
     $('protected').hidden = false;
     notice();
     await init(user);
   } catch (error) {
     report(error);
+    if ($('protected').hidden) {
+      $('notice').append(
+        ' ',
+        button('Try again', () => location.reload(), 'ec-link')
+      );
+    }
   }
 }

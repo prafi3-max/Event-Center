@@ -1,6 +1,60 @@
 [hidden] {
   display: none !important;
 }
+[data-account-nav],
+[data-service] header,
+[data-service] nav,
+[data-service] .nav-buttons,
+[data-service] > nav > div:has([data-account-nav]) {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+[data-account-nav] a,
+[data-account-nav] button {
+  white-space: nowrap;
+  margin: 0;
+}
+[data-account-nav] a:not(.login-btn) {
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+[data-account-nav] a:hover {
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.ec-signout {
+  border: 1px solid #dcc5f3;
+  background: #faf6ff;
+  color: #602098;
+  border-radius: 2rem;
+  padding: 0.65rem 1rem;
+  cursor: pointer;
+  font:
+    600 0.875rem system-ui,
+    sans-serif;
+}
+.ec-signout:hover {
+  background: #efe3ff;
+}
+@media (max-width: 760px) {
+  [data-service] nav,
+  [data-service] header,
+  [data-service] .nav-buttons,
+  [data-account-nav],
+  [data-service] > nav > div:has([data-account-nav]) {
+    justify-content: center;
+    gap: 0.6rem;
+  }
+  [data-account-nav] a,
+  [data-account-nav] a:not(.login-btn),
+  .ec-signout {
+    padding: 0.65rem 0.5rem;
+    font-size: 0.85rem;
+  }
+}
 :focus-visible {
   outline: 3px solid #bf6512;
   outline-offset: 4px;

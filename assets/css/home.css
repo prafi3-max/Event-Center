@@ -5,6 +5,7 @@
 }
 html {
   scroll-behavior: smooth;
+  scroll-padding-top: 6rem;
 }
 body {
   font-family: Arial, Helvetica, sans-serif;
@@ -20,6 +21,8 @@ header {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
   padding: 16px 6%;
   background: rgba(255, 255, 255, 0.95);
   backdrop-filter: blur(12px);
@@ -117,6 +120,8 @@ nav a:hover {
 }
 .primary-btn,
 .secondary-btn {
+  display: inline-block;
+  text-decoration: none;
   border: none;
   cursor: pointer;
   padding: 15px 26px;
@@ -163,6 +168,7 @@ nav a:hover {
   gap: 25px;
 }
 .service-card {
+  text-decoration: none;
   padding: 28px;
   background: white;
   border-radius: 22px;
@@ -224,6 +230,7 @@ nav a:hover {
   grid-template-columns: repeat(2, 1fr);
   gap: 13px;
   margin-top: 30px;
+  margin-bottom: 28px;
 }
 .manager-points div {
   padding: 14px 17px;
@@ -296,10 +303,42 @@ footer p {
   margin: 6px 0;
 }
 /* ================= MOBILE ================= */
-@media (max-width: 900px) {
-  nav {
+#menu {
+  display: none;
+}
+@media (max-width: 1240px) {
+  #menu {
+    display: block;
+    border: 1px solid #e7cfe6;
+    border-radius: 2rem;
+    background: white;
+    color: #6c267a;
+    cursor: pointer;
+    font:
+      600 0.9rem Arial,
+      sans-serif;
+    padding: 0.7rem 1rem;
+    order: 2;
+  }
+  #menu[aria-expanded='false'] + nav {
     display: none;
   }
+  header .logo {
+    margin-right: auto;
+  }
+  nav {
+    order: 3;
+    width: 100%;
+    gap: 1.25rem;
+    flex-wrap: wrap;
+    white-space: nowrap;
+    padding: 0.35rem;
+  }
+  html {
+    scroll-padding-top: 7rem;
+  }
+}
+@media (max-width: 900px) {
   .service-grid {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -309,7 +348,25 @@ footer p {
 }
 @media (max-width: 600px) {
   header {
-    padding: 14px 4%;
+    padding: 12px 4%;
+    gap: 0.5rem;
+    justify-content: center;
+  }
+  html {
+    scroll-padding-top: 8rem;
+  }
+  nav {
+    gap: 1rem;
+  }
+  nav a {
+    font-size: 0.85rem;
+  }
+  [data-account-nav]:has([data-logout]) {
+    order: 2;
+    width: 100%;
+  }
+  #menu {
+    order: 1;
   }
   .logo {
     font-size: 22px;
@@ -317,6 +374,11 @@ footer p {
   .hero {
     min-height: 600px;
     padding: 70px 5%;
+  }
+  .hero::after {
+    top: auto;
+    bottom: 0;
+    font-size: 75px;
   }
   .hero h1 {
     font-size: 43px;
@@ -332,5 +394,13 @@ footer p {
   .login-btn {
     padding: 9px 15px;
     font-size: 13px;
+  }
+}
+@media (max-width: 360px) {
+  header .logo {
+    font-size: 18px;
+  }
+  #menu {
+    padding-inline: 0.65rem;
   }
 }

@@ -25,6 +25,8 @@ Use the dedicated app server. Opening the HTML files directly skips the build th
 
 The DB startup command starts the project containers, applies pending migrations locally and writes just the local browser URL and public key to the ignored `.env.local`. The frontend build reads those values or explicit environment variables. Keep private credentials out of all browser configuration. The local database uses the Supabase CLI development defaults. Keep the ports private and use synthetic data.
 
+If another copy of the same build is running, `npm start` displays its URL and exits. Reload the page to see rebuilt assets. Restart the web server after changing backend environments so the security headers match the new API.
+
 ## Try the workflow
 
 1. Create an account. Open the confirmation link in Mailpit. Password reset uses the same inbox. No real email is sent.
@@ -59,7 +61,7 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-The check builds the site and verifies local references and script syntax. The database suite applies every migration to an isolated PGlite database with test Auth identities. The browser suite requires the running local stack and a fresh build. It starts a temporary server on port 3174, verifies local emails and exercises the customer, administrator and manager flows. Its database fixtures are removed after the run. Mailpit may retain test messages.
+The check builds the site and verifies local references and script syntax. The database suite applies every migration to an isolated PGlite database with test Auth identities. The browser suite requires the running local stack and a fresh build. It starts a temporary server on port 3174, verifies local emails and exercises the customer, administrator and manager flows. It covers signed-in Home navigation, browser history, mobile menus, sign-out across tabs and returning to a package after login. Its database fixtures are removed after the run. Mailpit may retain test messages.
 
 Use `npm run format` for formatting. GitHub Actions runs checks on pushes and pull requests. Stop the app with Ctrl+C and run `npm run db:stop` to stop the local stack while preserving its data.
 
@@ -70,8 +72,29 @@ Use `npm run format` for formatting. GitHub Actions runs checks on pushes and pu
 - Run `npm run db:verify-backup` to restore the newest local archive into a disposable database, check the catalog and migration history, and remove that temporary database. Use trusted local archives only. This check skips owners and grants. It does not verify production permissions or external services.
 - Treat archives as confidential. Never expose the repository root over HTTP. Retire any previous development server that serves the whole working directory.
 
-## Before a public launch
+## Production build
 
-This is a local implementation. Review and replace sample inventory, costs, ratings, service terms and contact information. Choose real cancellation, refund and data retention policies. Configure a separate hosted project, apply the migrations to a clean target, allow the production email redirects and configure authenticated SMTP. Provision the first administrator through a trusted database operator. The admin script and Mailpit worker are deliberately local only.
+Run `npm run build:production` to generate and check `dist-production/`. It reads the ignored `.env.cloud` file or environment variables supplied by the build host. This command leaves the local `dist/` and `.env.local` alone. It does not publish the site.
 
-For hosted notifications, use a restricted server-side worker with a production email provider, delivery monitoring and retry handling. Enable backups, test a restore, monitor authentication and database errors, and load-test expected bookings. Use a production HTTPS site URL, support email, Supabase URL and publishable key at build time. Publish only `dist/` and configure the host to honor the generated security headers. Never publish the local environment file, scripts, database connection strings or private keys.
+| Setting | Purpose |
+| --- | --- |
+| SUPABASE_URL | Hosted HTTPS project URL |
+| SUPABASE_PUBLISHABLE_KEY | Publishable browser key |
+| SITE_URL | Public HTTPS base URL, including the path. The preview defaults to https://prafi3-max.github.io/Event-Center/ |
+| SUPPORT_EMAIL | Optional public contact address |
+
+The default preview path tests hosting below a subdirectory. For commercial bookings and password handling, choose a suitable production host and set `SITE_URL` to its address. Review [GitHub Pages usage limits](https://docs.github.com/en/pages/getting-started-with-github-pages/github-pages-limits). Publish only `dist-production/`. Configure the host to honor the generated security headers in `_headers`. Never publish the repository root, database credentials, backups or worker settings.
+
+Before accepting registrations, set the Site URL in Supabase Auth to the final HTTPS address. Add the two exact redirects `pages/auth/auth.html` and `pages/auth/auth.html?reset=1` under that base URL. Keep local development redirects separate from live settings. The checked-in Supabase configuration targets local development. Configure [Supabase Auth SMTP](https://supabase.com/docs/guides/auth/auth-smtp) for confirmation and recovery. Test both links on the final domain.
+
+## Booking notifications
+
+The local server uses Mailpit. For hosted booking emails, schedule `npm run mail:production` on a private Node.js worker with dependencies installed. Each run checks the SMTP connection and drains due queue items, with up to five attempts per item. Review pending test items before enabling the job. The worker is independent of Supabase Auth emails.
+
+Provide the following only through the worker's secret store.
+
+- `MAIL_DATABASE_URL` holds the hosted PostgreSQL connection string without query parameters. Use a dedicated account with access to the queue and associated history, including appropriate RLS policies. The worker needs to read and lock queue rows, update delivery fields and read history IDs, booking IDs and statuses.
+- `MAIL_DATABASE_CA_FILE` points to the [Supabase CA certificate](https://supabase.com/docs/guides/platform/ssl-enforcement) on the worker.
+- `SMTP_HOST`, `SMTP_USER`, `SMTP_PASSWORD` and `MAIL_FROM` configure a verified sender with TLS on port 465.
+
+Review sample inventory, rates, ratings, service terms, contact information and retention policies. Provision the first hosted administrator through a trusted database operator. The admin script is local only. Enable backups, test a restore, monitor authentication and failed notifications, and load-test expected bookings.

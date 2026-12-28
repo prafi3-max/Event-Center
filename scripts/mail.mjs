@@ -2,20 +2,59 @@ import pg from 'pg';
 import nodemailer from 'nodemailer';
 import { setTimeout as delay } from 'node:timers/promises';
 import { pathToFileURL } from 'node:url';
+import { readFileSync } from 'node:fs';
 
-// Local-only worker: never deliver test mail outside Mailpit.
+// The development server always uses Mailpit. Only a standalone job can send live mail.
+const standalone = import.meta.url === pathToFileURL(process.argv[1]).href;
+const live = standalone && process.argv.includes('--production');
+function required(name) {
+  const value = process.env[name];
+  if (!value) throw Error('Missing worker setting ' + name);
+  return value;
+}
+function hostedDatabase() {
+  const connection = new URL(required('MAIL_DATABASE_URL'));
+  if (
+    !['postgres:', 'postgresql:'].includes(connection.protocol) ||
+    (!connection.hostname.endsWith('.supabase.com') && !connection.hostname.endsWith('.supabase.co')) ||
+    connection.search ||
+    connection.hash
+  )
+    throw Error('Expected a Supabase Postgres connection URL without query parameters.');
+  return {
+    connectionString: connection.href,
+    ssl: { ca: readFileSync(required('MAIL_DATABASE_CA_FILE'), 'utf8'), rejectUnauthorized: true },
+  };
+}
+const from = live ? required('MAIL_FROM') : 'bookings@example.org';
+if (!/^[\w.+-]+@[\w.-]+\.[a-z]+$/i.test(from)) throw Error('Invalid sender address');
 const pool = new pg.Pool({
-  connectionString: 'postgres://postgres:postgres@127.0.0.1:54322/postgres',
+  ...(live
+    ? hostedDatabase()
+    : { connectionString: 'postgres://postgres:postgres@127.0.0.1:54322/postgres' }),
   max: 1,
   connectionTimeoutMillis: 4000,
 });
-pool.on('error', () => console.error('Local email queue connection interrupted.'));
-const mailer = nodemailer.createTransport({
-  host: '127.0.0.1',
-  port: 54325,
-  ignoreTLS: true,
-  connectionTimeout: 5000,
-});
+pool.on('error', () => console.error('Email queue connection interrupted.'));
+const mailer = nodemailer.createTransport(
+  live
+    ? {
+        host: required('SMTP_HOST'),
+        port: 465,
+        secure: true,
+        auth: { user: required('SMTP_USER'), pass: required('SMTP_PASSWORD') },
+        connectionTimeout: 10000,
+        socketTimeout: 30000,
+        disableFileAccess: true,
+        disableUrlAccess: true,
+      }
+    : {
+        host: '127.0.0.1',
+        port: 54325,
+        ignoreTLS: true,
+        connectionTimeout: 5000,
+      }
+);
 
 async function deliver(database) {
   await database.query('begin');
@@ -32,7 +71,7 @@ async function deliver(database) {
       let sent = false;
       try {
         await mailer.sendMail({
-          from: 'EventCenter <bookings@example.org>',
+          from: { name: 'EventCenter', address: from },
           to: entry.recipient,
           subject: 'EventCenter booking ' + entry.status.replaceAll('_', ' '),
           text:
@@ -41,11 +80,11 @@ async function deliver(database) {
             ' is ' +
             entry.status.replaceAll('_', ' ') +
             '. Open My Bookings for details.',
-          messageId: '<eventcenter-' + entry.history_id + '@example.org>',
+          messageId: '<eventcenter-' + entry.history_id + '@' + from.split('@')[1] + '>',
         });
         sent = true;
       } catch {
-        console.error('Local SMTP delivery failed. Check Mailpit and retry the queue.');
+        console.error('SMTP delivery failed for queue item ' + entry.history_id + '.');
         process.exitCode = 1;
       }
       await database.query(
@@ -83,9 +122,13 @@ export async function watch() {
     await delay(3000);
   }
 }
-if (import.meta.url === pathToFileURL(process.argv[1]).href) {
+if (standalone) {
   try {
+    if (live) await mailer.verify();
     await drain();
+  } catch {
+    console.error('Could not process booking emails. Check the database and SMTP settings.');
+    process.exitCode = 1;
   } finally {
     await pool.end();
   }

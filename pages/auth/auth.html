@@ -14,8 +14,8 @@
         Event
         <span>Center</span>
       </a>
-      <h1 id="heading">Sign in</h1>
-      <form id="auth" class="ec-form">
+      <h1 id="heading">Checking account…</h1>
+      <form id="auth" class="ec-form" hidden>
         <label hidden>
           Full name
           <input id="name" autocomplete="name" maxlength="100" />
@@ -35,8 +35,9 @@
         <button class="ec-button" id="submit" disabled>Sign in</button>
       </form>
       <p id="notice" role="status"></p>
+      <button type="button" class="ec-link" id="retry" hidden>Try again</button>
       <button type="button" class="ec-link" id="resend" hidden>Resend email</button>
-      <nav class="ec-controls">
+      <nav class="ec-controls" id="switch" hidden>
         <a href="#signup" id="signup">Create account</a>
         <a href="#forgot" id="forgot">Forgot password?</a>
         <a href="#login" id="login" hidden>Back to sign in</a>

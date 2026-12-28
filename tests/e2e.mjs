@@ -36,11 +36,89 @@ async function signin(pass = password, address = email) {
   await page.fill('#password', pass);
   await page.click('#submit');
 }
+async function checkHome(rolePage = 'dashboard') {
+  await page.goto(site + '/index.html');
+  const nav = page.locator('[data-account-nav]');
+  await nav.getByRole('button', { name: 'Sign out' }).waitFor();
+  assert.equal(await nav.getByText('Login').count(), 0);
+  await page.waitForFunction(
+    (target) => document.querySelector('[data-account-nav] .login-btn')?.href === target,
+    site + '/pages/dashboard/' + rolePage + '.html'
+  );
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1), false);
+}
+async function navigationTests() {
+  const nav = page.locator('[data-account-nav]');
+  await page.getByRole('link', { name: 'Home', exact: true }).click();
+  await page.waitForURL('**/index.html');
+  await nav.getByText('Dashboard').waitFor();
+  assert.equal(await page.getByText('Login', { exact: true }).count(), 0);
+  await page.reload();
+  await nav.getByRole('button', { name: 'Sign out' }).waitFor();
+  await page.click('#menu');
+  await page.getByRole('link', { name: 'Services', exact: true }).click();
+  await page.waitForURL('**/index.html#services');
+  assert.equal(await page.locator('#menu').getAttribute('aria-expanded'), 'false');
+  await page.setViewportSize({ width: 1440, height: 900 });
+  assert.equal(await page.locator('#sections').isVisible(), true);
+  assert.equal(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth), false);
+  await page.setViewportSize({ width: 390, height: 844 });
+  for (const link of await page.locator('[data-start]').all()) {
+    assert.equal(await link.getAttribute('href'), site + '/pages/dashboard/dashboard.html');
+  }
+  await page.locator('[data-start]').first().click();
+  await page.waitForURL('**/dashboard/dashboard.html');
+  await goto('auth/auth');
+  await page.waitForURL('**/dashboard/dashboard.html');
+  await page.goto(site + '/pages/auth/auth.html?next=https://example.org/');
+  await page.waitForURL('**/dashboard/dashboard.html');
+  await checkHome();
+  const other = await page.context().newPage();
+  const protectedTab = await page.context().newPage();
+  await protectedTab.goto(site + '/pages/dashboard/dashboard.html');
+  await protectedTab.waitForSelector('#profile input');
+  await other.goto(site + '/pages/services/dj.html');
+  await other.locator('[data-account-nav] [data-logout]').waitFor();
+  await other.locator('[data-package]').first().click();
+  await other.waitForSelector('dialog[open]');
+  await nav.getByText('My Bookings').click();
+  await page.waitForSelector('#protected:not([hidden])');
+  await page.click('[data-logout]');
+  await page.waitForURL('**/auth/auth.html');
+  await protectedTab.waitForURL('**/auth/auth.html');
+  await protectedTab.close();
+  await other.locator('[data-account-nav]').getByText('Login').waitFor();
+  await other.waitForSelector('dialog[open]', { state: 'detached' });
+  await page.goBack();
+  await nav.getByText('Login').waitFor();
+  await page.locator('a[href="pages/services/dj.html"]').click();
+  await page.locator('[data-package="dj-1"]').click();
+  await page.waitForURL('**/auth/auth.html?next=dj&package=dj-1');
+  await signin();
+  await page.waitForSelector('dialog[open]');
+  assert.equal(await page.locator('dialog h2').textContent(), 'Professional DJ');
+  await other.locator('[data-account-nav] [data-logout]').waitFor();
+  await other.close();
+  await page.keyboard.press('Escape');
+  await page.reload();
+  await page.waitForSelector('[data-package]:enabled');
+  assert.equal(await page.locator('dialog').count(), 0);
+  await checkHome();
+  await nav.getByRole('button', { name: 'Sign out' }).click();
+  await nav.getByText('Login').waitFor();
+  await goto('dashboard/my-bookings');
+  await page.waitForURL('**/auth/auth.html?next=my-bookings');
+  await signin();
+  await page.waitForURL('**/dashboard/my-bookings.html');
+  await page.getByText('No matching bookings.').waitFor();
+  console.log('Home, Back, cross-tab sign-out and post-login destinations OK');
+}
 try {
   await sql.connect();
   browser = await chromium.launch();
-  page = await browser.newPage({ viewport: { width: 390, height: 844 } });
-  page.setDefaultTimeout(6500);
+  const context = await browser.newContext({ viewport: { width: 390, height: 844 } });
+  context.setDefaultTimeout(8500);
+  page = await context.newPage();
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('console', (msg) => {
     if (msg.type() === 'error' && msg.text().includes('Content Security Policy'))
@@ -57,6 +135,7 @@ try {
   await page.waitForURL('**/dashboard/dashboard.html');
   await page.waitForSelector('#profile input');
   console.log('Signup, email verification and dashboard OK');
+  await navigationTests();
   await goto('dashboard/admin-dashboard');
   await page.waitForURL('**/dashboard/dashboard.html');
   for (const service of [
@@ -72,6 +151,8 @@ try {
     'event-manager',
   ]) {
     await goto('services/' + service);
+    await page.waitForSelector('[data-account-nav] [data-logout]');
+    assert.equal(await page.getByText('Login', { exact: true }).count(), 0);
     if (await page.evaluate(() => document.documentElement.scrollWidth > innerWidth + 1))
       errors.push('Mobile overflow on ' + service);
     await page
@@ -134,6 +215,8 @@ try {
   } = await sql.query('select id from auth.users where email=$1', [staffEmail]);
   await signin(updated);
   await page.waitForURL('**/dashboard/admin-dashboard.html');
+  await checkHome('admin-dashboard');
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
   await page.getByText('Staff permissions').click();
   await page.fill('#person', manager.id);
   await page.click('#roles button');
@@ -158,6 +241,8 @@ try {
   await page.waitForURL('**/auth/auth.html');
   await signin(password, staffEmail);
   await page.waitForURL('**/dashboard/event-manager-dashboard.html');
+  await checkHome('event-manager-dashboard');
+  await page.getByRole('link', { name: 'Dashboard', exact: true }).click();
   await page.getByText('1 matching bookings').waitFor();
   await page.getByRole('button', { name: 'Start work' }).click();
   await page.getByRole('button', { name: 'Complete' }).click();

@@ -1,6 +1,8 @@
-import { $, db, account, dashboard, notice, report, result, url } from './supabase-client.js';
+import { $, db, account, afterLogin, loginUrl, notice, report, result } from './supabase-client.js';
 
-const callback = url('pages/auth/auth.html');
+const callback = loginUrl();
+const params = new URLSearchParams(location.search);
+const formUrl = loginUrl(params.get('next'), params.get('package'));
 const labels = {
   login: 'Sign in',
   signup: 'Create account',
@@ -11,12 +13,12 @@ let mode = 'login',
   busy = false,
   lastEmail = '',
   timer;
-const recovery =
-  new URLSearchParams(location.search).has('reset') || location.hash.includes('type=recovery');
+const recovery = params.has('reset') || location.hash.includes('type=recovery');
 const invalidLink = location.hash.includes('error=') || location.search.includes('error=');
 
 function show(next) {
   mode = next;
+  $('auth').hidden = $('switch').hidden = false;
   $('auth').reset();
   $('heading').textContent = $('submit').textContent = labels[mode];
   $('submit').disabled = busy;
@@ -61,7 +63,7 @@ function cooldown() {
 
 async function route() {
   const profile = await account();
-  if (profile) location.replace(dashboard(profile.role));
+  if (profile) location.replace(afterLogin(profile.role, params));
 }
 async function init() {
   if (!db) throw Error('config');
@@ -72,7 +74,7 @@ async function init() {
   } else if (recovery) {
     history.replaceState({}, '', callback);
     show('reset');
-  } else if (session) await route();
+  } else if (session) return route();
   else navigate();
   // Auth clears the token fragment after consuming a confirmation or recovery link.
   // Only explicit navigation should switch forms after that.
@@ -80,11 +82,26 @@ async function init() {
     $(id).onclick = (event) => {
       event.preventDefault();
       if (busy) return;
-      history.replaceState({}, '', callback + '#' + id);
+      if (mode === 'reset') {
+        location.replace(callback);
+        return;
+      }
+      history.replaceState({}, '', formUrl + '#' + id);
       show(id);
     };
   }
+  db.auth.onAuthStateChange((event, next) => {
+    if (!busy && event === 'SIGNED_IN' && next && mode !== 'reset') {
+      location.replace(formUrl);
+    } else if (event === 'SIGNED_OUT' && mode === 'reset') {
+      show('forgot');
+      notice('Your reset session expired. Request another link.', true);
+    }
+  });
 }
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted) location.reload();
+});
 $('resend').onclick = async () => {
   cooldown();
   const { error } = await db.auth.resend({
@@ -122,7 +139,7 @@ $('auth').onsubmit = async (event) => {
       );
       if (session) return await route();
       lastEmail = email;
-      history.replaceState({}, '', callback);
+      history.replaceState({}, '', formUrl);
       show('login');
       $('email').value = email;
       notice('Check your inbox and follow the link to confirm your email.');
@@ -133,9 +150,18 @@ $('auth').onsubmit = async (event) => {
       await route();
     }
   } catch (error) {
+    if (error.code === 'email_not_confirmed') {
+      lastEmail = email;
+      $('resend').hidden = false;
+    }
     report(error);
   } finally {
     busy = $('submit').disabled = false;
   }
 };
-init().catch((reportError) => report(reportError));
+init().catch((error) => {
+  $('heading').textContent = 'Account unavailable';
+  $('retry').hidden = false;
+  $('retry').onclick = () => location.reload();
+  report(error);
+});

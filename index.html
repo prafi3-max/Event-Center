@@ -25,15 +25,17 @@
         Event
         <span>Center</span>
       </div>
-      <nav>
+      <button type="button" id="menu" aria-controls="sections" aria-expanded="false">Menu</button>
+      <nav id="sections" aria-label="Page sections">
         <a href="#home">Home</a>
         <a href="#services">Services</a>
         <a href="#how">How It Works</a>
         <a href="#manager">Event Manager</a>
-        <a href="#contact">Contact</a>
+        <a href="pages/info.html">Contact &amp; terms</a>
       </nav>
-      <a href="pages/auth/auth.html" class="login-btn">Login</a>
+      <div data-account-nav></div>
     </header>
+    <p id="notice" role="status"></p>
     <!-- ================= HERO ================= -->
     <section class="hero" id="home">
       <div class="hero-content">
@@ -45,8 +47,10 @@
         </h1>
         <p>Weddings, birthdays, parties and celebrations — find all your event services in one place.</p>
         <div class="hero-buttons">
-          <button class="primary-btn" data-start>Start Planning 🎉</button>
-          <button class="secondary-btn" data-explore>Explore Services →</button>
+          <a class="primary-btn" href="pages/auth/auth.html?next=services" data-start>
+            Start Planning 🎉
+          </a>
+          <a class="secondary-btn" href="#services">Explore Services →</a>
         </div>
       </div>
     </section>
@@ -55,36 +59,51 @@
       <p class="section-title">OUR SERVICES</p>
       <h2>Everything Your Event Needs</h2>
       <div class="service-grid">
-        <div class="service-card">
+        <a class="service-card" href="pages/services/venue.html">
           <div>🏛️</div>
           <h3>Event Venues</h3>
           <p>Find the perfect venue for your celebration.</p>
-        </div>
-        <div class="service-card">
+        </a>
+        <a class="service-card" href="pages/services/catering.html">
           <div>🍽️</div>
           <h3>Catering</h3>
           <p>Food, chefs and catering teams for your event.</p>
-        </div>
-        <div class="service-card">
+        </a>
+        <a class="service-card" href="pages/services/dj.html">
           <div>🎧</div>
           <h3>DJ & Entertainment</h3>
           <p>Music and entertainment to make your event special.</p>
-        </div>
-        <div class="service-card">
+        </a>
+        <a class="service-card" href="pages/services/decoration.html">
           <div>🌸</div>
           <h3>Decoration</h3>
           <p>Beautiful decorations designed for your event.</p>
-        </div>
-        <div class="service-card">
+        </a>
+        <a class="service-card" href="pages/services/photography.html">
           <div>📸</div>
           <h3>Photography</h3>
           <p>Capture your most important moments.</p>
-        </div>
-        <div class="service-card">
+        </a>
+        <a class="service-card" href="pages/services/transport.html">
           <div>🚌</div>
           <h3>Transportation</h3>
           <p>Cars and buses for your guests.</p>
-        </div>
+        </a>
+        <a class="service-card" href="pages/services/makeup.html">
+          <div>💄</div>
+          <h3>Makeup &amp; Beauty</h3>
+          <p>Browse makeup and hair styling packages.</p>
+        </a>
+        <a class="service-card" href="pages/services/mehendi.html">
+          <div>🌿</div>
+          <h3>Mehendi</h3>
+          <p>Choose a design for the bride, family or guests.</p>
+        </a>
+        <a class="service-card" href="pages/services/rooms.html">
+          <div>🏨</div>
+          <h3>Guest Rooms</h3>
+          <p>Find accommodation and check your dates.</p>
+        </a>
       </div>
     </section>
     <!-- ================= UNIQUE FEATURE ================= -->
@@ -108,6 +127,7 @@
           <div>✅ Problem solving during the event</div>
           <div>✅ Complete event supervision</div>
         </div>
+        <a class="secondary-btn" href="pages/services/event-manager.html">Request an event manager →</a>
       </div>
     </section>
     <!-- ================= HOW IT WORKS ================= -->
@@ -117,18 +137,18 @@
       <div class="steps">
         <div>
           <strong>01</strong>
-          <h3>Tell Us Your Event</h3>
-          <p>Choose your event type, date, location and budget.</p>
+          <h3>Choose a Service</h3>
+          <p>Browse packages and compare rates for your event.</p>
         </div>
         <div>
           <strong>02</strong>
-          <h3>Choose Services</h3>
-          <p>Select the services you need for your event.</p>
+          <h3>Send a Request</h3>
+          <p>Sign in and tell us your event date, guest count and contact details.</p>
         </div>
         <div>
           <strong>03</strong>
-          <h3>Manager Assigned</h3>
-          <p>We assign a dedicated Event Manager to your event.</p>
+          <h3>Check Your Booking</h3>
+          <p>Track approval in My Bookings. Request a dedicated manager if you need one.</p>
         </div>
         <div>
           <strong>04</strong>
@@ -141,7 +161,9 @@
     <section class="cta">
       <h2>Ready to Plan Your Event?</h2>
       <p>Tell us what you need. We'll take care of the rest.</p>
-      <button class="primary-btn" data-start>Start Planning Your Event</button>
+      <a class="primary-btn" href="pages/auth/auth.html?next=services" data-start>
+        Start Planning Your Event
+      </a>
     </section>
     <!-- ================= FOOTER ================= -->
     <footer id="contact">
@@ -154,6 +176,7 @@
       <p>© 2026 Event Center. All rights reserved.</p>
     </footer>
 
+    <script src="assets/vendor/supabase.js"></script>
     <script type="module" src="assets/js/home.js"></script>
   </body>
 </html>
