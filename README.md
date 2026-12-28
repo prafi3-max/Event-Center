@@ -1,4 +1,4 @@
-# EventCenter
+# EventCenter - Made by Pathan Rafi
 
 EventCenter runs locally with Supabase Auth, PostgreSQL, PostgREST, Studio, Mailpit and a vanilla JavaScript frontend. The application uses one booking workflow across ten service categories. No remote project or existing production data is needed.
 
