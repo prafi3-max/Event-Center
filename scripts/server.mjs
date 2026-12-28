@@ -1,65 +1,45 @@
-import http from "node:http";
-import fs from "node:fs/promises";
-import path from "node:path";
-import { fileURLToPath } from "node:url";
+import http from 'node:http';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import config from '../dist/assets/js/config.js';
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const ROOT_DIR = path.resolve(__dirname, "..");
-const PORT = Number(process.env.PORT || process.argv[2] || 3000);
-
-const MIME_TYPES = {
-    ".html": "text/html; charset=utf-8",
-    ".css": "text/css; charset=utf-8",
-    ".js": "application/javascript; charset=utf-8",
-    ".mjs": "application/javascript; charset=utf-8",
-    ".json": "application/json; charset=utf-8",
-    ".png": "image/png",
-    ".jpg": "image/jpeg",
-    ".jpeg": "image/jpeg",
-    ".webp": "image/webp",
-    ".svg": "image/svg+xml",
-    ".ico": "image/x-icon",
-    ".xml": "application/xml; charset=utf-8",
-    ".txt": "text/plain; charset=utf-8"
+const root = path.resolve('dist');
+const types = {
+  '.html': 'text/html; charset=utf-8',
+  '.js': 'text/javascript; charset=utf-8',
+  '.css': 'text/css',
+  '.webp': 'image/webp',
+  '.svg': 'image/svg+xml',
+  '.xml': 'application/xml',
+  '.txt': 'text/plain',
 };
-
-function resolveSafePath(urlPath) {
-    const cleanPath = decodeURIComponent(urlPath.split("?")[0]);
-    const requested = cleanPath === "/" ? "/index.html" : cleanPath;
-    const resolved = path.resolve(ROOT_DIR, "." + requested);
-    if (!resolved.startsWith(ROOT_DIR + path.sep) && resolved !== ROOT_DIR) {
-        return null;
-    }
-    return resolved;
-}
-
-const server = http.createServer(async (req, res) => {
-    const filePath = resolveSafePath(req.url || "/");
-    if (!filePath) {
-        res.writeHead(403, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end("403 Forbidden");
-        return;
-    }
-
+const headers = Object.fromEntries(
+  (await fs.readFile(path.join(root, '_headers'), 'utf8'))
+    .trim()
+    .split('\n')
+    .slice(1)
+    .map((line) => line.trim().split(': '))
+);
+const port = Number(process.argv[2] || process.env.PORT || 3173);
+const notFound = await fs.readFile(path.join(root, '404.html'));
+http
+  .createServer(async (req, res) => {
     try {
-        let target = filePath;
-        const stat = await fs.stat(target);
-        if (stat.isDirectory()) {
-            target = path.join(target, "index.html");
-        }
-
-        const data = await fs.readFile(target);
-        const ext = path.extname(target).toLowerCase();
-        res.writeHead(200, {
-            "Content-Type": MIME_TYPES[ext] || "application/octet-stream"
-        });
-        res.end(data);
+      if (!['GET', 'HEAD'].includes(req.method)) return res.writeHead(405).end();
+      const uri = decodeURIComponent(req.url.split('?')[0]);
+      const target = path.resolve(root, '.' + (uri === '/' ? '/index.html' : uri));
+      const type = types[path.extname(target)];
+      if (!target.startsWith(root + path.sep) || !type) throw Error('missing');
+      const bytes = await fs.readFile(target);
+      res.writeHead(200, { ...headers, 'Content-Type': type, 'Cache-Control': 'no-store' }).end(bytes);
     } catch {
-        res.writeHead(404, { "Content-Type": "text/plain; charset=utf-8" });
-        res.end("404 Not Found");
+      res.writeHead(404, { ...headers, 'Content-Type': types['.html'] }).end(notFound);
     }
-});
-
-server.listen(PORT, "127.0.0.1", () => {
-    console.log(`EventCenter server running at http://127.0.0.1:${PORT}/`);
-});
+  })
+  .listen(port, '127.0.0.1', async () => {
+    console.log('EventCenter at http://127.0.0.1:' + port);
+    if (port === 3173 && config.key && config.url === 'http://127.0.0.1:54321') {
+      const { watch } = await import('./mail.mjs');
+      await watch();
+    }
+  });

@@ -4,19 +4,9 @@
     <url>
         <loc>https://prafi3-max.github.io/Event-Center/</loc>
     </url>
-
     <url>
-        <loc>https://prafi3-max.github.io/Event-Center/pages/auth/auth.html</loc>
+        <loc>https://prafi3-max.github.io/Event-Center/pages/info.html</loc>
     </url>
-
-    <url>
-        <loc>https://prafi3-max.github.io/Event-Center/pages/auth/signup.html</loc>
-    </url>
-
-    <url>
-        <loc>https://prafi3-max.github.io/Event-Center/pages/dashboard/dashboard.html</loc>
-    </url>
-
     <url>
         <loc>https://prafi3-max.github.io/Event-Center/pages/services/venue.html</loc>
     </url>

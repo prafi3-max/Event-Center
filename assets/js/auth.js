@@ -1,276 +1,141 @@
-// ==========================================
-// EVENTCENTER AUTHENTICATION
-// ==========================================
+import { $, db, account, dashboard, notice, report, result, url } from './supabase-client.js';
 
-let pendingSignupEmail = "";
+const callback = url('pages/auth/auth.html');
+const labels = {
+  login: 'Sign in',
+  signup: 'Create account',
+  forgot: 'Send reset link',
+  reset: 'Save new password',
+};
+let mode = 'login',
+  busy = false,
+  lastEmail = '',
+  timer;
+const recovery =
+  new URLSearchParams(location.search).has('reset') || location.hash.includes('type=recovery');
+const invalidLink = location.hash.includes('error=') || location.search.includes('error=');
 
-function setSectionActive(sectionId, active) {
-    const el = document.getElementById(sectionId);
-    if (el) {
-        el.classList.toggle("active", active);
-    }
+function show(next) {
+  mode = next;
+  $('auth').reset();
+  $('heading').textContent = $('submit').textContent = labels[mode];
+  $('submit').disabled = busy;
+  for (const field of ['name', 'email', 'password', 'confirm']) {
+    const visible = {
+      name: mode === 'signup',
+      email: mode !== 'reset',
+      password: mode !== 'forgot',
+      confirm: ['signup', 'reset'].includes(mode),
+    }[field];
+    $(field).parentElement.hidden = !visible;
+    $(field).required = visible;
+    $(field).disabled = !visible;
+  }
+  $('password').autocomplete = mode === 'login' ? 'current-password' : 'new-password';
+  $('password').minLength = mode === 'login' ? 1 : 10;
+  $('password').placeholder = mode === 'login' ? '' : 'At least 10 characters';
+  $('signup').hidden = $('forgot').hidden = mode !== 'login';
+  $('login').hidden = mode === 'login';
+  $('resend').hidden = true;
+  notice();
 }
 
-function showLogin() {
-    setSectionActive("loginSection", true);
-    setSectionActive("signupSection", false);
-    setSectionActive("otpSection", false);
+function navigate() {
+  show(['#signup', '#forgot'].includes(location.hash) ? location.hash.slice(1) : 'login');
 }
 
-function showSignup() {
-    setSectionActive("loginSection", false);
-    setSectionActive("signupSection", true);
-    setSectionActive("otpSection", false);
+function cooldown() {
+  let wait = 60;
+  clearInterval(timer);
+  $('resend').hidden = false;
+  $('resend').disabled = true;
+  $('resend').textContent = 'Resend in 60s';
+  timer = setInterval(() => {
+    $('resend').textContent = --wait ? 'Resend in ' + wait + 's' : 'Resend email';
+    if (!wait) {
+      clearInterval(timer);
+      $('resend').disabled = false;
+    }
+  }, 1000);
 }
 
-function showOTP() {
-    setSectionActive("loginSection", false);
-    setSectionActive("signupSection", false);
-    setSectionActive("otpSection", true);
+async function route() {
+  const profile = await account();
+  if (profile) location.replace(dashboard(profile.role));
 }
-
-// ==========================================
-// LOGIN
-// ==========================================
-
-const loginForm = document.getElementById("loginForm");
-
-if (loginForm) {
-    loginForm.addEventListener("submit", async function (event) {
-        event.preventDefault();
-
-        const email = document.getElementById("loginEmail").value.trim();
-        const password = document.getElementById("loginPassword").value;
-        const message = document.getElementById("loginMessage");
-
-        if (!supabaseClient) {
-            message.style.color = "#dc2626";
-            message.textContent = "Authentication service failed to load.";
-            return;
-        }
-
-        message.style.color = "#7c3aed";
-        message.textContent = "Logging in... ⏳";
-
-        try {
-            const { data, error } = await supabaseClient.auth.signInWithPassword({
-                email: email,
-                password: password
-            });
-
-            if (error) {
-                message.style.color = "#dc2626";
-                message.textContent = error.message;
-                return;
-            }
-
-            message.style.color = "#15803d";
-            message.textContent = "Login successful! 🎉";
-
-            setTimeout(function () {
-                if (data.user && data.user.id === "8d4dc524-6353-40b9-bdb3-924e88a8e715") {
-                    window.location.href = getAppUrl("pages/dashboard/admin-dashboard.html");
-                } else {
-                    window.location.href = getAppUrl("pages/dashboard/dashboard.html");
-                }
-            }, 800);
-        } catch (err) {
-            console.error("LOGIN ERROR:", err);
-            message.style.color = "#dc2626";
-            message.textContent = "Unable to reach authentication server. Please check your connection or Supabase config.";
-        }
-    });
+async function init() {
+  if (!db) throw Error('config');
+  const { session } = await result(db.auth.getSession());
+  if (invalidLink || (recovery && !session)) {
+    show('forgot');
+    notice('This link has expired or is invalid. Request a new email.', true);
+  } else if (recovery) {
+    history.replaceState({}, '', callback);
+    show('reset');
+  } else if (session) await route();
+  else navigate();
+  // Auth clears the token fragment after consuming a confirmation or recovery link.
+  // Only explicit navigation should switch forms after that.
+  for (const id of ['login', 'forgot', 'signup']) {
+    $(id).onclick = (event) => {
+      event.preventDefault();
+      if (busy) return;
+      history.replaceState({}, '', callback + '#' + id);
+      show(id);
+    };
+  }
 }
-
-// ==========================================
-// SIGNUP (SUPPORTS BOTH auth.html AND signup.html)
-// ==========================================
-
-async function handleSignup(event) {
-    event.preventDefault();
-
-    const message = document.getElementById("signupMessage");
-    const nameInput = document.getElementById("signupName") || document.getElementById("name");
-    const emailInput = document.getElementById("signupContact") || document.getElementById("email");
-    const passwordInput = document.getElementById("signupPassword") || document.getElementById("password");
-    const confirmInput = document.getElementById("signupConfirmPassword");
-
-    const signupName = nameInput ? nameInput.value.trim() : "";
-    const signupEmail = emailInput ? emailInput.value.trim() : "";
-    const signupPassword = passwordInput ? passwordInput.value : "";
-    const confirmPassword = confirmInput ? confirmInput.value : signupPassword;
-
-    if (!signupName) {
-        message.style.color = "#dc2626";
-        message.textContent = "Please enter your full name.";
-        return;
+$('resend').onclick = async () => {
+  cooldown();
+  const { error } = await db.auth.resend({
+    type: 'signup',
+    email: lastEmail,
+    options: { emailRedirectTo: callback },
+  });
+  if (error) report(error);
+  else notice('Check your inbox for the confirmation link.');
+};
+$('auth').onsubmit = async (event) => {
+  event.preventDefault();
+  if (busy || !db) return;
+  const email = $('email').value.trim(),
+    password = $('password').value;
+  if ($('confirm').required && password !== $('confirm').value)
+    return notice('Passwords do not match.', true);
+  if (mode === 'signup' && !$('name').value.trim()) return notice('Enter your name.', true);
+  busy = $('submit').disabled = true;
+  notice('Please wait…');
+  try {
+    if (mode === 'forgot') {
+      await result(db.auth.resetPasswordForEmail(email, { redirectTo: callback + '?reset=1' }));
+      notice('If you have an account, check your inbox for a reset link.');
+    } else if (mode === 'signup') {
+      const { session } = await result(
+        db.auth.signUp({
+          email,
+          password,
+          options: {
+            data: { full_name: $('name').value.trim() },
+            emailRedirectTo: callback,
+          },
+        })
+      );
+      if (session) return await route();
+      lastEmail = email;
+      history.replaceState({}, '', callback);
+      show('login');
+      $('email').value = email;
+      notice('Check your inbox and follow the link to confirm your email.');
+      cooldown();
+    } else {
+      if (mode === 'reset') await result(db.auth.updateUser({ password }));
+      else await result(db.auth.signInWithPassword({ email, password }));
+      await route();
     }
-
-    if (!signupEmail || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(signupEmail)) {
-        message.style.color = "#dc2626";
-        message.textContent = "Please enter a valid email.";
-        return;
-    }
-
-    if (signupPassword.length < 6) {
-        message.style.color = "#dc2626";
-        message.textContent = "Password must be at least 6 characters.";
-        return;
-    }
-
-    if (confirmInput && signupPassword !== confirmPassword) {
-        message.style.color = "#dc2626";
-        message.textContent = "Passwords do not match.";
-        return;
-    }
-
-    if (!supabaseClient) {
-        message.style.color = "#dc2626";
-        message.textContent = "Authentication service failed to load.";
-        return;
-    }
-
-    message.style.color = "#7c3aed";
-    message.textContent = "Creating your account... ⏳";
-
-    try {
-        const { error } = await supabaseClient.auth.signUp({
-            email: signupEmail,
-            password: signupPassword,
-            options: {
-                data: {
-                    full_name: signupName
-                },
-                emailRedirectTo: getAppUrl("pages/auth/auth.html")
-            }
-        });
-
-        if (error) {
-            console.error("SIGNUP ERROR:", error);
-            message.style.color = "#dc2626";
-            message.textContent = error.message;
-            return;
-        }
-
-        pendingSignupEmail = signupEmail;
-        message.style.color = "#15803d";
-        message.textContent =
-            "Account created! 📩 Please check your email and click the confirmation link (or enter the OTP if sent).";
-
-        const form = document.getElementById("signupForm");
-        if (form) {
-            form.reset();
-        }
-    } catch (err) {
-        console.error("SIGNUP ERROR:", err);
-        message.style.color = "#dc2626";
-        message.textContent = "Unable to reach authentication server. Please check your connection or Supabase config.";
-    }
-}
-
-const signupForm = document.getElementById("signupForm");
-if (signupForm) {
-    signupForm.addEventListener("submit", handleSignup);
-}
-
-// ==========================================
-// OTP VERIFICATION & RESEND
-// ==========================================
-
-async function verifySignupOTP() {
-    const otpInput = document.getElementById("otpCode");
-    const otpMessage = document.getElementById("otpMessage");
-    const token = otpInput ? otpInput.value.trim() : "";
-
-    if (!pendingSignupEmail) {
-        otpMessage.style.color = "#dc2626";
-        otpMessage.textContent = "Please sign up first so we know which email to verify.";
-        return;
-    }
-
-    if (!token || token.length < 6) {
-        otpMessage.style.color = "#dc2626";
-        otpMessage.textContent = "Please enter the 6-digit OTP sent to your email.";
-        return;
-    }
-
-    otpMessage.style.color = "#7c3aed";
-    otpMessage.textContent = "Verifying OTP... ⏳";
-
-    try {
-        const { error } = await supabaseClient.auth.verifyOtp({
-            email: pendingSignupEmail,
-            token: token,
-            type: "signup"
-        });
-
-        if (error) {
-            otpMessage.style.color = "#dc2626";
-            otpMessage.textContent = error.message;
-            return;
-        }
-
-        otpMessage.style.color = "#15803d";
-        otpMessage.textContent = "Email verified! 🎉 Redirecting to dashboard...";
-
-        setTimeout(function () {
-            window.location.href = getAppUrl("pages/dashboard/dashboard.html");
-        }, 800);
-    } catch (err) {
-        console.error("OTP VERIFY ERROR:", err);
-        otpMessage.style.color = "#dc2626";
-        otpMessage.textContent = "Unable to reach authentication server. Please check your connection or Supabase config.";
-    }
-}
-
-async function resendSignupOTP() {
-    const otpMessage = document.getElementById("otpMessage");
-
-    if (!pendingSignupEmail) {
-        otpMessage.style.color = "#dc2626";
-        otpMessage.textContent = "Please sign up first to resend verification.";
-        return;
-    }
-
-    otpMessage.style.color = "#7c3aed";
-    otpMessage.textContent = "Resending verification email... ⏳";
-
-    try {
-        const { error } = await supabaseClient.auth.resend({
-            type: "signup",
-            email: pendingSignupEmail,
-            options: {
-                emailRedirectTo: getAppUrl("pages/auth/auth.html")
-            }
-        });
-
-        if (error) {
-            otpMessage.style.color = "#dc2626";
-            otpMessage.textContent = error.message;
-            return;
-        }
-
-        otpMessage.style.color = "#15803d";
-        otpMessage.textContent = "Verification email resent! 📩";
-    } catch (err) {
-        console.error("OTP RESEND ERROR:", err);
-        otpMessage.style.color = "#dc2626";
-        otpMessage.textContent = "Unable to reach authentication server. Please check your connection or Supabase config.";
-    }
-}
-
-// ==========================================
-// LOGOUT
-// ==========================================
-
-async function logout() {
-    if (supabaseClient) {
-        const { error } = await supabaseClient.auth.signOut();
-        if (error) {
-            alert(error.message);
-            return;
-        }
-    }
-
-    window.location.href = getAppUrl("pages/auth/auth.html");
-}
+  } catch (error) {
+    report(error);
+  } finally {
+    busy = $('submit').disabled = false;
+  }
+};
+init().catch((reportError) => report(reportError));

@@ -1,0 +1,31 @@
+project_id = "event-center"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "graphql_public"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 17
+
+[db.seed]
+enabled = false
+
+[local_smtp]
+enabled = true
+port = 54324
+smtp_port = 54325
+
+[auth]
+enabled = true
+site_url = "http://127.0.0.1:3173"
+additional_redirect_urls = ["http://127.0.0.1:3174/pages/auth/auth.html", "http://127.0.0.1:3174/pages/auth/auth.html?reset=1", "http://127.0.0.1:3173/pages/auth/auth.html", "http://127.0.0.1:3173/pages/auth/auth.html?reset=1"]
+minimum_password_length = 10
+
+[auth.email]
+enable_signup = true
+enable_confirmations = true
+double_confirm_changes = true

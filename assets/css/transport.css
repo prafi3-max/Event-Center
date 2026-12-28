@@ -1,0 +1,313 @@
+/* ================================
+       RESET
+    ================================= */
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+  font-family: Arial, sans-serif;
+}
+/* ================================
+       BODY
+    ================================= */
+body {
+  background: linear-gradient(135deg, #f8f5ee, #eef3f8);
+  color: #172033;
+  min-height: 100vh;
+}
+/* ================================
+       NAVBAR
+    ================================= */
+.navbar {
+  background: linear-gradient(135deg, #071a35, #0d2d52);
+  padding: 18px 7%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  box-shadow: 0 5px 25px rgba(4, 20, 40, 0.25);
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+/* LOGO */
+.logo {
+  font-size: 28px;
+  font-weight: bold;
+  color: #ffffff;
+  letter-spacing: 0.5px;
+}
+.logo span {
+  color: #e8b84a;
+}
+/* NAVIGATION */
+nav a {
+  text-decoration: none;
+  color: #f7f3e8;
+  margin-left: 24px;
+  font-weight: bold;
+  transition: color 0.25s ease;
+}
+nav a:hover {
+  color: #e8b84a;
+}
+/* ================================
+       HERO
+    ================================= */
+.hero {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(circle at 15% 20%, rgba(232, 184, 74, 0.25), transparent 30%),
+    radial-gradient(circle at 85% 80%, rgba(44, 104, 170, 0.35), transparent 35%),
+    linear-gradient(135deg, #071a35, #123f6d, #0b294c);
+  color: white;
+  text-align: center;
+  padding: 75px 20px;
+  border-bottom: 4px solid #e8b84a;
+}
+.hero::before {
+  content: '';
+  position: absolute;
+  width: 220px;
+  height: 220px;
+  border-radius: 50%;
+  background: rgba(232, 184, 74, 0.08);
+  top: -90px;
+  left: -70px;
+  animation: floatCircle 6s ease-in-out infinite;
+}
+.hero::after {
+  content: '';
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.05);
+  right: -100px;
+  bottom: -130px;
+  animation: floatCircle 7s ease-in-out infinite reverse;
+}
+@keyframes floatCircle {
+  0% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-18px);
+  }
+  100% {
+    transform: translateY(0);
+  }
+}
+.hero h1 {
+  position: relative;
+  z-index: 2;
+  font-size: 42px;
+  margin-bottom: 16px;
+  letter-spacing: 0.5px;
+  text-shadow: 0 4px 15px rgba(0, 0, 0, 0.25);
+}
+.hero p {
+  position: relative;
+  z-index: 2;
+  font-size: 18px;
+  max-width: 720px;
+  margin: auto;
+  line-height: 1.7;
+  color: #f7f1df;
+}
+/* ================================
+       MAIN CONTAINER
+    ================================= */
+.container {
+  width: 90%;
+  max-width: 1150px;
+  margin: 55px auto;
+}
+/* ================================
+       SECTION TITLE
+    ================================= */
+.section-title {
+  text-align: center;
+  margin-bottom: 35px;
+}
+.section-title h2 {
+  font-size: 32px;
+  color: #102b4d;
+  margin-bottom: 10px;
+}
+.section-title h2::after {
+  content: '';
+  display: block;
+  width: 65px;
+  height: 4px;
+  background: linear-gradient(90deg, #e8b84a, #c98b19);
+  border-radius: 20px;
+  margin: 12px auto 0;
+}
+.section-title p {
+  color: #667085;
+  font-size: 16px;
+}
+/* ================================
+       TRANSPORT GRID
+    ================================= */
+.transport-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+}
+/* ================================
+       TRANSPORT CARD
+    ================================= */
+.transport-card {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #ffffff, #f8f4e9);
+  padding: 30px 25px;
+  border-radius: 20px;
+  text-align: center;
+  border: 1px solid #e7dcc2;
+  box-shadow: 0 10px 30px rgba(17, 36, 63, 0.1);
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    border-color 0.3s ease;
+}
+.transport-card::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 5px;
+  background: linear-gradient(90deg, #0b294c, #e8b84a, #0b294c);
+}
+.transport-card:hover {
+  transform: translateY(-8px);
+  box-shadow: 0 18px 40px rgba(8, 31, 58, 0.18);
+  border-color: #d7b45c;
+}
+/* ================================
+       VEHICLE ICON
+    ================================= */
+.transport-icon {
+  width: 88px;
+  height: 88px;
+  margin: 0 auto 20px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #0a2747, #1c5485);
+  border: 3px solid #e8b84a;
+  font-size: 46px;
+  box-shadow: 0 8px 20px rgba(8, 38, 70, 0.22);
+  transition: transform 0.3s ease;
+}
+.transport-card:hover .transport-icon {
+  transform: scale(1.08) rotate(-3deg);
+}
+/* ================================
+       CARD TITLE
+    ================================= */
+.transport-card h3 {
+  color: #102b4d;
+  font-size: 21px;
+  margin-bottom: 10px;
+}
+/* ================================
+       CARD DESCRIPTION
+    ================================= */
+.transport-card p {
+  color: #667085;
+  line-height: 1.6;
+  margin-bottom: 17px;
+  min-height: 52px;
+}
+/* ================================
+       PRICE
+    ================================= */
+.price {
+  font-size: 21px;
+  font-weight: bold;
+  color: #a56a00;
+  margin-bottom: 18px;
+}
+/* ================================
+       SELECT BUTTON
+    ================================= */
+.select-btn {
+  border: none;
+  background: linear-gradient(135deg, #0a2747, #174e7d);
+  color: white;
+  padding: 13px 23px;
+  border-radius: 10px;
+  cursor: pointer;
+  font-weight: bold;
+  font-size: 15px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    background 0.25s ease;
+}
+.select-btn:hover {
+  background: linear-gradient(135deg, #c98b19, #e8b84a);
+  color: #172033;
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px rgba(181, 130, 30, 0.28);
+}
+/* ================================
+       RESPONSIVE
+    ================================= */
+@media (max-width: 900px) {
+  .transport-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+@media (max-width: 600px) {
+  .navbar {
+    flex-direction: column;
+    gap: 14px;
+    padding: 16px 5%;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 12px;
+  }
+  nav a {
+    margin-left: 0;
+    font-size: 14px;
+  }
+  .hero {
+    padding: 60px 18px;
+  }
+  .hero h1 {
+    font-size: 31px;
+  }
+  .hero p {
+    font-size: 16px;
+  }
+  .transport-grid {
+    grid-template-columns: 1fr;
+  }
+  .container {
+    width: 92%;
+    margin: 40px auto;
+  }
+}
+/* ================================
+       SMALL MOBILE
+    ================================= */
+@media (max-width: 380px) {
+  .hero h1 {
+    font-size: 27px;
+  }
+  .section-title h2 {
+    font-size: 27px;
+  }
+  .transport-card {
+    padding: 25px 18px;
+  }
+}
