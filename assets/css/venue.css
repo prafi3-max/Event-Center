@@ -2,268 +2,294 @@
   box-sizing: border-box;
   margin: 0;
   padding: 0;
-  font-family: Arial, sans-serif;
+  font-family: var(--ec-font-sans);
 }
+
 body {
-  background:
-    radial-gradient(circle at top left, #f5e8ff 0%, transparent 35%),
-    radial-gradient(circle at top right, #ffe7f3 0%, transparent 35%),
-    linear-gradient(135deg, #fffaff, #f5f0ff);
-  color: #24152f;
+  background: var(--ec-bg);
+  color: var(--ec-text);
   min-height: 100vh;
 }
-/* =========================
-       HEADER
-    ========================= */
+
 header {
-  background: rgba(255, 255, 255, 0.96);
-  padding: 18px 6%;
+  background: rgba(255, 253, 249, 0.96);
+  padding: 16px 6%;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  box-shadow: 0 4px 25px rgba(91, 33, 182, 0.12);
-  border-bottom: 1px solid #eadcf4;
+  box-shadow: 0 4px 20px rgba(42, 18, 54, 0.06);
+  border-bottom: 1px solid var(--ec-border);
   position: sticky;
   top: 0;
   z-index: 500;
   backdrop-filter: blur(12px);
 }
+
 .logo {
-  font-size: 28px;
-  font-weight: 800;
-  color: #4c1d5f;
-  letter-spacing: -1px;
+  font-family: var(--ec-font-serif);
+  font-size: 27px;
+  font-weight: 700;
+  color: var(--ec-plum);
+  letter-spacing: -0.02em;
 }
+
 .logo span {
-  color: #db2777;
+  color: var(--ec-gold-text);
 }
+
 nav a {
   text-decoration: none;
-  color: #4b3a54;
-  margin-left: 22px;
-  font-weight: bold;
-  transition: 0.3s;
+  color: var(--ec-muted);
+  margin-left: 18px;
+  font-weight: 600;
+  transition: color 0.2s ease;
 }
+
 nav a:hover {
-  color: #c0267e;
+  color: var(--ec-plum);
 }
-/* =========================
-       HERO
-    ========================= */
+
 .hero {
   text-align: center;
-  padding: 75px 20px 45px;
-  background: radial-gradient(circle at 50% 0%, #eadcff 0%, transparent 55%);
+  padding: 76px 20px 64px;
+  background:
+    radial-gradient(circle at 80% 20%, rgba(200, 155, 60, 0.22), transparent 34%),
+    linear-gradient(140deg, #1b0b24, var(--ec-plum) 55%, var(--ec-plum-mid));
+  color: #fffdf9;
+  border-bottom: 3px solid var(--ec-gold);
 }
+
 .hero h1 {
-  font-size: 44px;
-  margin-bottom: 15px;
-  color: #321943;
-  font-weight: 800;
-  letter-spacing: -1px;
+  font-family: var(--ec-font-serif);
+  font-size: clamp(32px, 5vw, 48px);
+  margin-bottom: 12px;
+  font-weight: 700;
 }
+
 .hero p {
-  color: #725f7d;
-  font-size: 19px;
+  color: #e0d3e8;
+  font-size: 18px;
 }
-/* =========================
-       SEARCH BOX
-    ========================= */
+
 .search-box {
   width: 90%;
-  max-width: 1150px;
-  margin: 0 auto 45px;
-  background: rgba(255, 255, 255, 0.96);
-  padding: 28px;
-  border-radius: 22px;
-  box-shadow:
-    0 15px 40px rgba(76, 29, 95, 0.13),
-    0 2px 8px rgba(219, 39, 119, 0.06);
+  max-width: 1160px;
+  margin: -28px auto 45px;
+  position: relative;
+  z-index: 5;
+  background: var(--ec-surface);
+  padding: 24px;
+  border-radius: var(--ec-radius-lg);
+  box-shadow: var(--ec-shadow-md);
   display: grid;
-  grid-template-columns: repeat(5, 1fr);
-  gap: 15px;
-  border: 1px solid #eadcf4;
+  grid-template-columns: repeat(6, 1fr);
+  gap: 12px;
+  border: 1px solid var(--ec-border);
 }
+
 .search-box input,
 .search-box select {
-  padding: 14px 15px;
-  border: 1px solid #dfd2e7;
-  border-radius: 12px;
+  min-width: 0;
+  padding: 13px 14px;
+  border: 1px solid #d5c7b0;
+  border-radius: var(--ec-radius-sm);
   font-size: 14px;
   width: 100%;
-  background: #fffaff;
-  color: #34213d;
+  background: #fffdf9;
+  color: var(--ec-text);
   outline: none;
-  transition: 0.3s;
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
 }
+
 .search-box input:focus,
 .search-box select:focus {
-  border-color: #a855f7;
-  box-shadow: 0 0 0 3px rgba(168, 85, 247, 0.12);
+  border-color: var(--ec-gold);
+  box-shadow: 0 0 0 3px rgba(200, 155, 60, 0.2);
 }
+
 .search-box button {
-  padding: 14px;
-  background: linear-gradient(135deg, #7c3aed, #db2777);
-  color: white;
-  border: none;
-  border-radius: 12px;
-  font-weight: bold;
+  padding: 13px 16px;
+  background: linear-gradient(135deg, var(--ec-plum), var(--ec-plum-mid));
+  color: #ffffff;
+  border: 1px solid rgba(200, 155, 60, 0.35);
+  border-radius: var(--ec-radius-sm);
+  font-weight: 700;
   cursor: pointer;
-  font-size: 15px;
-  box-shadow: 0 8px 18px rgba(124, 58, 237, 0.25);
-  transition: 0.3s;
+  font-size: 14.5px;
+  box-shadow: 0 8px 18px rgba(42, 18, 54, 0.18);
+  transition:
+    transform 0.2s ease,
+    box-shadow 0.2s ease;
 }
+
 .search-box button:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 12px 25px rgba(219, 39, 119, 0.28);
+  transform: translateY(-1px);
+  box-shadow: 0 12px 24px rgba(42, 18, 54, 0.24);
 }
-/* =========================
-       VENUE GRID
-    ========================= */
+
 .venues {
   width: 90%;
   max-width: 1200px;
   margin: auto;
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 28px;
-  padding-bottom: 70px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 26px;
+  padding-bottom: 72px;
 }
-/* =========================
-       VENUE CARD
-    ========================= */
+
 .venue-card {
-  background: rgba(255, 255, 255, 0.97);
-  border-radius: 22px;
-  padding: 20px;
-  box-shadow:
-    0 10px 30px rgba(76, 29, 95, 0.1),
-    0 2px 7px rgba(0, 0, 0, 0.03);
-  border: 1px solid #eadcf4;
+  background: var(--ec-surface);
+  border-radius: var(--ec-radius-lg);
+  padding: 22px;
+  box-shadow: var(--ec-shadow-sm);
+  border: 1px solid var(--ec-border);
   position: relative;
   overflow: hidden;
-  transition: 0.35s ease;
+  transition:
+    transform 0.26s ease,
+    box-shadow 0.26s ease,
+    border-color 0.26s ease;
 }
+
 .venue-card::before {
   content: '';
   position: absolute;
   top: 0;
   left: 0;
   width: 100%;
-  height: 5px;
-  background: linear-gradient(90deg, #7c3aed, #db2777, #ec4899);
+  height: 4px;
+  background: linear-gradient(90deg, var(--ec-plum), var(--ec-gold), var(--ec-plum));
 }
+
 .venue-card:hover {
-  transform: translateY(-8px);
-  box-shadow:
-    0 18px 45px rgba(76, 29, 95, 0.18),
-    0 5px 15px rgba(219, 39, 119, 0.08);
+  transform: translateY(-6px);
+  border-color: var(--ec-gold);
+  box-shadow: var(--ec-shadow-md);
 }
-/* =========================
-       VENUE IMAGE
-    ========================= */
+
 .venue-image {
-  height: 165px;
-  background:
-    radial-gradient(circle at 30% 20%, #f5d0fe, transparent 40%),
-    linear-gradient(135deg, #eee5ff, #ffe5f1);
-  border-radius: 16px;
+  height: 160px;
+  background: linear-gradient(145deg, var(--ec-gold-soft), var(--ec-surface-soft));
+  border-radius: var(--ec-radius-md);
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 68px;
+  font-size: 64px;
   margin-bottom: 18px;
-  border: 1px solid #eadcf4;
+  border: 1px solid rgba(200, 155, 60, 0.28);
 }
+
 .venue-card h2 {
+  font-family: var(--ec-font-serif);
   font-size: 21px;
-  margin-bottom: 9px;
-  color: #43204f;
+  margin-bottom: 8px;
+  color: var(--ec-plum);
   line-height: 1.3;
 }
+
 .location {
-  color: #765f7e;
-  margin-bottom: 10px;
+  color: var(--ec-muted);
+  margin-bottom: 8px;
   font-size: 14px;
 }
+
 .details {
-  margin: 12px 0;
-  line-height: 1.8;
-  color: #5e4b67;
+  margin: 10px 0;
+  line-height: 1.7;
+  color: var(--ec-muted);
   font-size: 14px;
 }
+
 .price {
-  font-size: 21px;
-  font-weight: 800;
-  color: #8b2c83;
-  margin: 14px 0;
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--ec-gold-text);
+  margin: 12px 0;
 }
+
 .rating {
   display: inline-block;
-  color: #b45309;
-  font-weight: bold;
-  margin-bottom: 17px;
-  background: #fff7d6;
-  padding: 7px 12px;
-  border-radius: 20px;
+  color: var(--ec-gold-text);
+  font-weight: 700;
+  margin-bottom: 16px;
+  background: var(--ec-gold-soft);
+  border: 1px solid rgba(200, 155, 60, 0.32);
+  padding: 5px 12px;
+  border-radius: 999px;
+  font-size: 13px;
 }
-/* =========================
-       BUTTONS
-    ========================= */
+
 .buttons {
   display: flex;
   gap: 10px;
 }
+
 .buttons button {
   flex: 1;
   padding: 12px;
   border: none;
-  border-radius: 11px;
+  border-radius: var(--ec-radius-sm);
   cursor: pointer;
-  font-weight: bold;
-  transition: 0.3s;
+  font-weight: 700;
+  transition:
+    transform 0.2s ease,
+    background 0.2s ease,
+    box-shadow 0.2s ease;
 }
+
 .details-btn {
-  background: #f0eafa;
-  color: #5b2670;
+  background: var(--ec-surface-soft);
+  color: var(--ec-plum);
+  border: 1px solid var(--ec-border);
 }
+
 .details-btn:hover {
-  background: #e3d5f3;
-  transform: translateY(-2px);
+  background: var(--ec-gold-soft);
+  border-color: var(--ec-gold);
 }
+
 .book-btn {
-  background: linear-gradient(135deg, #7c3aed, #db2777);
-  color: white;
-  box-shadow: 0 7px 16px rgba(124, 58, 237, 0.2);
+  background: linear-gradient(135deg, var(--ec-plum), var(--ec-plum-mid));
+  color: #ffffff;
+  border: 1px solid rgba(200, 155, 60, 0.3);
+  box-shadow: 0 7px 16px rgba(42, 18, 54, 0.16);
 }
+
 .book-btn:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 10px 22px rgba(219, 39, 119, 0.25);
+  transform: translateY(-1px);
+  box-shadow: 0 10px 22px rgba(42, 18, 54, 0.22);
 }
-/* =========================
-       MOBILE
-    ========================= */
+
+@media (max-width: 1050px) {
+  .search-box {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
 @media (max-width: 900px) {
   .venues {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .search-box {
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
 @media (max-width: 600px) {
   header {
-    padding: 15px 20px;
+    padding: 14px 18px;
   }
   .logo {
-    font-size: 23px;
+    font-size: 22px;
   }
   nav a {
-    margin-left: 8px;
+    margin-left: 6px;
     font-size: 14px;
   }
   .hero {
-    padding: 55px 20px 35px;
+    padding: 52px 18px 60px;
   }
   .hero h1 {
     font-size: 30px;
@@ -276,7 +302,8 @@ nav a:hover {
   }
   .search-box {
     grid-template-columns: 1fr;
-    padding: 20px;
+    padding: 18px;
+    margin-top: -20px;
   }
   .venue-card {
     padding: 18px;
