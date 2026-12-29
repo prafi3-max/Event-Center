@@ -87,6 +87,7 @@ export function report(error, target) {
     weak_password: 'Choose a stronger password.',
     config: 'The booking service is not configured. Please try again later.',
     session: 'Your session expired. Sign in again.',
+    timeout: 'The booking service took too long to respond. Please try again.',
   };
   notice(
     messages[error?.code] ||

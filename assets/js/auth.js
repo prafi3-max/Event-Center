@@ -61,20 +61,34 @@ function cooldown() {
   }, 1000);
 }
 
+async function withTimeout(promise, ms = 10000) {
+  let id;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => {
+        id = setTimeout(() => reject(Error('timeout')), ms);
+      }),
+    ]);
+  } finally {
+    clearTimeout(id);
+  }
+}
+
 async function route() {
-  const profile = await account();
+  const profile = await withTimeout(account());
   if (profile) location.replace(afterLogin(profile.role, params));
 }
 async function init() {
   if (!db) throw Error('config');
-  const { session } = await result(db.auth.getSession());
+  const { session } = await withTimeout(result(db.auth.getSession()));
   if (invalidLink || (recovery && !session)) {
     show('forgot');
     notice('This link has expired or is invalid. Request a new email.', true);
   } else if (recovery) {
     history.replaceState({}, '', callback);
     show('reset');
-  } else if (session) return route();
+  } else if (session) return await route();
   else navigate();
   // Auth clears the token fragment after consuming a confirmation or recovery link.
   // Only explicit navigation should switch forms after that.
